@@ -23,14 +23,57 @@ const player = {
     width: 26,
     height: 34,
     speed: 3,
-    moving: false
+    moving: false,
+    facing: "down"
 };
 
+
 const objects = [
-    { x: 150, y: 155, name: "Tea Stall", color: "#d97736" },
-    { x: 790, y: 175, name: "Rickshaw", color: "#e5b83d" },
-    { x: 260, y: 430, name: "Newspaper", color: "#eeeeee" },
-    { x: 700, y: 430, name: "Notice Board", color: "#65a56a" }
+    {
+        x: 150,
+        y: 155,
+        name: "Tea Stall",
+        color: "#d97736",
+        questionsCompleted: 0,
+        questionStart: 0,
+        questionLimit: 3
+    },
+    {
+        x: 790,
+        y: 175,
+        name: "Rickshaw Stand",
+        color: "#e5b83d",
+        questionsCompleted: 0,
+        questionStart: 3,
+        questionLimit: 3
+    },
+    {
+        x: 260,
+        y: 430,
+        name: "Newspaper Corner",
+        color: "#eeeeee",
+        questionsCompleted: 0,
+        questionStart: 6,
+        questionLimit: 3
+    },
+    {
+        x: 700,
+        y: 430,
+        name: "Notice Board",
+        color: "#65a56a",
+        questionsCompleted: 0,
+        questionStart: 9,
+        questionLimit: 3
+    },
+    {
+        x: 480,
+        y: 190,
+        name: "Local Market",
+        color: "#bd7651",
+        questionsCompleted: 0,
+        questionStart: 12,
+        questionLimit: 3
+    }
 ];
 
 const QUESTIONS_PER_ROUND = 15;
@@ -42,6 +85,8 @@ let answered = false;
 let nearbyObject = null;
 let gameFinished = false;
 let questionOpen = false;
+let activeObject = null;
+let activeQuestionIndex = null;
 
 // Shuffle an array without changing the original
 function shuffleArray(array) {
@@ -69,6 +114,15 @@ function startRound() {
 
     player.x = 480;
     player.y = 450;
+
+    // Reset every location for a new round
+    objects.forEach(function(object) {
+        object.questionsCompleted = 0;
+    });
+
+    activeObject = null;
+    activeQuestionIndex = null;
+    nearbyObject = null;
 
     updateHUD();
 
@@ -100,11 +154,59 @@ document.addEventListener("keydown", function(event) {
         !event.repeat &&
         !questionOpen &&
         !gameFinished &&
-        nearbyObject
+        nearbyObject &&
+        nearbyObject.questionsCompleted < nearbyObject.questionLimit
+    ) 
+function openQuestion() {
+    if (!nearbyObject || gameFinished) return;
+
+    // Remember the location that opened the question
+    activeObject = nearbyObject;
+
+    // Check whether this location has any questions remaining
+    if (
+        activeObject.questionsCompleted >=
+        activeObject.questionLimit
     ) {
-        openQuestion();
+        activeObject = null;
         return;
     }
+
+    // Find the next question assigned to this location
+    activeQuestionIndex =
+        activeObject.questionStart +
+        activeObject.questionsCompleted;
+
+    const question = selectedQuestions[activeQuestionIndex];
+
+    questionOpen = true;
+    answered = false;
+
+    questionNumber.textContent =
+        `Question ${currentQuestionIndex + 1} / ${QUESTIONS_PER_ROUND}`;
+
+    questionText.textContent = question.question;
+
+    answerOptions.replaceChildren();
+    feedback.textContent = "";
+    nextButton.classList.add("hidden");
+
+    question.options.forEach(function(option, index) {
+        const button = document.createElement("button");
+
+        button.className = "answer-button";
+        button.textContent = `${index + 1}. ${option}`;
+
+        button.addEventListener("click", function() {
+            selectAnswer(index);
+        });
+
+        answerOptions.appendChild(button);
+    });
+
+    questionPanel.classList.remove("hidden");
+}
+
 
     if (!questionOpen && !gameFinished) {
         keys[key] = true;
@@ -117,7 +219,10 @@ document.addEventListener("keyup", function(event) {
 
 // Player movement
 function movePlayer() {
-    if (questionOpen || gameFinished) return;
+    if (questionOpen || gameFinished) {
+        player.moving = false;
+        return;
+    }
 
     let dx = 0;
     let dy = 0;
@@ -132,7 +237,14 @@ function movePlayer() {
         dy *= 0.707;
     }
 
-    player.moving = dx !== 0 || dy !== 0;
+    // Remember the direction the character is facing
+    if (player.moving) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+            player.facing = dx > 0 ? "right" : "left";
+        } else {
+            player.facing = dy > 0 ? "down" : "up";
+        }
+    }
 
     player.x += dx * player.speed;
     player.y += dy * player.speed;
@@ -210,130 +322,156 @@ function drawTree(x, y) {
 // Objects
 
 function drawObjects() {
-    objects.forEach(function(object, index) {
-        const pulse = Math.sin(Date.now() / 250 + index) * 2;
+    objects.forEach(function(object) {
+        const pulse = Math.sin(Date.now() / 200) * 3;
 
-        // Object shadow
-        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
-        ctx.beginPath();
-        ctx.ellipse(
-            object.x,
-            object.y + 20,
-            25,
-            6,
-            0,
-            0,
-            Math.PI * 2
-        );
-        ctx.fill();
-
-        // Object body
+        // Object marker
         ctx.fillStyle = object.color;
         ctx.fillRect(
-            object.x - 22,
-            object.y - 18,
-            44,
-            36
+            object.x - 20,
+            object.y - 15,
+            40,
+            30
         );
 
-        // Outline
-        ctx.strokeStyle = nearbyObject === object
-            ? "#ffe16b"
-            : "#222222";
-
-        ctx.lineWidth = nearbyObject === object ? 4 : 2;
-
+        ctx.strokeStyle = "#292929";
+        ctx.lineWidth = 2;
         ctx.strokeRect(
-            object.x - 22,
-            object.y - 18,
-            44,
-            36
+            object.x - 20,
+            object.y - 15,
+            40,
+            30
         );
 
         // Discovery marker
-        ctx.fillStyle = "#fff1a8";
-        ctx.beginPath();
-        ctx.arc(
-            object.x,
-            object.y - 30 + pulse,
-            5,
-            0,
-            Math.PI * 2
-        );
-        ctx.fill();
+        if (object.questionsCompleted < object.questionLimit) {
+            ctx.fillStyle = "#fff1a8";
+            ctx.beginPath();
+            ctx.arc(
+                object.x,
+                object.y - 30 + pulse,
+                5,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+        } else {
+            // Completed marker
+            ctx.fillStyle = "#65d68a";
+            ctx.font = "bold 18px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("✓", object.x, object.y - 30);
+        }
 
-        // Name
+        // Object name
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 13px Arial";
+        ctx.font = "12px Arial";
         ctx.textAlign = "center";
+        ctx.fillText(object.name, object.x, object.y + 35);
 
-        ctx.fillText(
-            object.name,
-            object.x,
-            object.y + 38
-        );
+        // Nearby object highlight
+        if (nearbyObject === object) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(
+                object.x - 24,
+                object.y - 19,
+                48,
+                38
+            );
+        }
     });
 }
 
 
-// Player
-
+// Pixel-art player character
 function drawPlayer() {
-    const bob = player.moving
-        ? Math.sin(Date.now() / 75) * 2
+    const step = player.moving
+        ? Math.floor(Date.now() / 140) % 2
         : 0;
 
-    // Shadow
-    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-    ctx.beginPath();
-    ctx.ellipse(
-        player.x,
-        player.y + 13,
-        13,
-        5,
-        0,
-        0,
-        Math.PI * 2
-    );
-    ctx.fill();
+    const bob = player.moving && step === 1 ? -1 : 0;
+
+    const x = Math.round(player.x);
+    const y = Math.round(player.y + bob);
+
+    // Helper: draw rectangular pixel blocks
+    function block(offsetX, offsetY, width, height, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(
+            x + offsetX,
+            y + offsetY,
+            width,
+            height
+        );
+    }
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+    ctx.fillRect(x - 11, y + 15, 22, 4);
+
+    // Backpack
+    block(7, -9, 7, 13, "#873b2e");
+    block(9, -7, 4, 8, "#b64e39");
+    block(8, 2, 5, 2, "#713329");
 
     // Legs
-    ctx.fillStyle = "#292929";
-    ctx.fillRect(player.x - 9, player.y + 7 + bob, 7, 9);
-    ctx.fillRect(player.x + 2, player.y + 7 - bob, 7, 9);
+    const leftLegOffset = step === 1 ? -2 : 0;
+    const rightLegOffset = step === 1 ? 2 : 0;
+
+    block(-7, 5 + leftLegOffset, 6, 9, "#172b48");
+    block(1, 5 + rightLegOffset, 6, 9, "#172b48");
 
     // Shoes
-    ctx.fillStyle = "#eeeeee";
-    ctx.fillRect(player.x - 10, player.y + 14 + bob, 9, 4);
-    ctx.fillRect(player.x + 2, player.y + 14 - bob, 9, 4);
+    block(-8, 13 + leftLegOffset, 7, 4, "#eee6d5");
+    block(1, 13 + rightLegOffset, 8, 4, "#eee6d5");
 
-    // Body
-    ctx.fillStyle = "#2868b2";
-    ctx.fillRect(player.x - 12, player.y - 7 + bob, 24, 19);
+    // T-shirt
+    block(-7, -5, 14, 12, "#dcae39");
+    block(-5, -7, 10, 3, "#dcae39");
 
-    // Shirt detail
-    ctx.fillStyle = "#4388ce";
-    ctx.fillRect(player.x - 2, player.y - 6 + bob, 4, 15);
+    // Shirt details
+    block(-1, -4, 2, 8, "#f3d16a");
+    block(-7, 3, 14, 2, "#b68128");
 
     // Arms
-    ctx.fillStyle = "#e7b68d";
-    ctx.fillRect(player.x - 16, player.y - 4 + bob, 5, 13);
-    ctx.fillRect(player.x + 11, player.y - 4 + bob, 5, 13);
+    block(-10, -4, 3, 9, "#b9784e");
+    block(7, -4, 3, 9, "#b9784e");
 
     // Head
-    ctx.fillStyle = "#e7b68d";
-    ctx.fillRect(player.x - 10, player.y - 27 + bob, 20, 20);
+    block(-6, -17, 12, 11, "#a96845");
 
     // Hair
-    ctx.fillStyle = "#29201b";
-    ctx.fillRect(player.x - 11, player.y - 29 + bob, 22, 7);
-    ctx.fillRect(player.x - 11, player.y - 23 + bob, 4, 6);
+    block(-7, -19, 14, 5, "#29201c");
+    block(-7, -15, 3, 5, "#29201c");
+    block(4, -15, 3, 4, "#29201c");
 
-    // Eyes
-    ctx.fillStyle = "#222222";
-    ctx.fillRect(player.x - 5, player.y - 20 + bob, 3, 3);
-    ctx.fillRect(player.x + 3, player.y - 20 + bob, 3, 3);
+    // Direction-specific face details
+    if (player.facing === "down") {
+        // Looking toward the camera
+        block(-4, -12, 2, 2, "#211b19");
+        block(2, -12, 2, 2, "#211b19");
+        block(-2, -8, 4, 1, "#75412e");
+    }
+
+    if (player.facing === "left") {
+        block(-5, -12, 2, 2, "#211b19");
+        block(-6, -9, 2, 2, "#a96845");
+    }
+
+    if (player.facing === "right") {
+        block(3, -12, 2, 2, "#211b19");
+        block(4, -9, 2, 2, "#a96845");
+    }
+
+    if (player.facing === "up") {
+        // Back of the head: hide the facial features
+        block(-6, -16, 12, 8, "#29201c");
+        block(-7, -14, 2, 5, "#29201c");
+        block(5, -14, 2, 5, "#29201c");
+    }
 }
+
 
 
 // Detect nearby object
@@ -360,9 +498,25 @@ function checkNearbyObjects() {
 function drawInteractionPrompt() {
     if (!nearbyObject || questionOpen || gameFinished) return;
 
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 16px Arial";
     ctx.textAlign = "center";
+    ctx.font = "bold 15px Arial";
+
+    if (
+        nearbyObject.questionsCompleted >=
+        nearbyObject.questionLimit
+    ) {
+        ctx.fillStyle = "#a9e6b8";
+
+        ctx.fillText(
+            "Completed!",
+            player.x,
+            player.y - 38
+        );
+
+        return;
+    }
+
+    ctx.fillStyle = "#ffffff";
 
     ctx.fillText(
         "Press E to explore",
@@ -413,7 +567,7 @@ function selectAnswer(selectedIndex) {
 
     answered = true;
 
-    const question = selectedQuestions[currentQuestionIndex];
+    const question = selectedQuestions[activeQuestionIndex];
     const buttons = answerOptions.querySelectorAll("button");
 
     const isCorrect = selectedIndex === question.answer;
@@ -440,6 +594,10 @@ function selectAnswer(selectedIndex) {
         }
     });
 
+    // Record progress for this particular location
+    activeObject.questionsCompleted++;
+
+    // Record total questions answered
     currentQuestionIndex++;
 
     updateHUD();
@@ -454,8 +612,12 @@ function selectAnswer(selectedIndex) {
 
 function closeQuestion() {
     questionPanel.classList.add("hidden");
+
     questionOpen = false;
     answered = false;
+
+    activeObject = null;
+    activeQuestionIndex = null;
 
     if (currentQuestionIndex >= QUESTIONS_PER_ROUND) {
         finishRound();
