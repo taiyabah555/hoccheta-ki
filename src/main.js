@@ -22,7 +22,8 @@ const player = {
     y: 450,
     width: 26,
     height: 34,
-    speed: 3
+    speed: 3,
+    moving: false
 };
 
 const objects = [
@@ -131,6 +132,8 @@ function movePlayer() {
         dy *= 0.707;
     }
 
+    player.moving = dx !== 0 || dy !== 0;
+
     player.x += dx * player.speed;
     player.y += dy * player.speed;
 
@@ -205,39 +208,133 @@ function drawTree(x, y) {
 }
 
 // Objects
+
 function drawObjects() {
-    objects.forEach(function(object) {
+    objects.forEach(function(object, index) {
+        const pulse = Math.sin(Date.now() / 250 + index) * 2;
+
+        // Object shadow
+        ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+        ctx.beginPath();
+        ctx.ellipse(
+            object.x,
+            object.y + 20,
+            25,
+            6,
+            0,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Object body
         ctx.fillStyle = object.color;
-        ctx.fillRect(object.x - 22, object.y - 18, 44, 36);
+        ctx.fillRect(
+            object.x - 22,
+            object.y - 18,
+            44,
+            36
+        );
 
-        ctx.strokeStyle = "#222";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(object.x - 22, object.y - 18, 44, 36);
+        // Outline
+        ctx.strokeStyle = nearbyObject === object
+            ? "#ffe16b"
+            : "#222222";
 
-        ctx.fillStyle = "#fff";
-        ctx.font = "13px Arial";
+        ctx.lineWidth = nearbyObject === object ? 4 : 2;
+
+        ctx.strokeRect(
+            object.x - 22,
+            object.y - 18,
+            44,
+            36
+        );
+
+        // Discovery marker
+        ctx.fillStyle = "#fff1a8";
+        ctx.beginPath();
+        ctx.arc(
+            object.x,
+            object.y - 30 + pulse,
+            5,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // Name
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Arial";
         ctx.textAlign = "center";
-        ctx.fillText(object.name, object.x, object.y + 33);
+
+        ctx.fillText(
+            object.name,
+            object.x,
+            object.y + 38
+        );
     });
 }
 
-// Player
-function drawPlayer() {
-    ctx.fillStyle = "#2868b2";
-    ctx.fillRect(player.x - 13, player.y - 5, 26, 25);
 
-    ctx.fillStyle = "#e7b68d";
+// Player
+
+function drawPlayer() {
+    const bob = player.moving
+        ? Math.sin(Date.now() / 75) * 2
+        : 0;
+
+    // Shadow
+    ctx.fillStyle = "rgba(0, 0, 0, 0.25)";
     ctx.beginPath();
-    ctx.arc(player.x, player.y - 15, 11, 0, Math.PI * 2);
+    ctx.ellipse(
+        player.x,
+        player.y + 13,
+        13,
+        5,
+        0,
+        0,
+        Math.PI * 2
+    );
     ctx.fill();
 
-    ctx.fillStyle = "#29201b";
-    ctx.fillRect(player.x - 10, player.y - 25, 20, 5);
+    // Legs
+    ctx.fillStyle = "#292929";
+    ctx.fillRect(player.x - 9, player.y + 7 + bob, 7, 9);
+    ctx.fillRect(player.x + 2, player.y + 7 - bob, 7, 9);
 
-    ctx.fillStyle = "#222";
-    ctx.fillRect(player.x - 5, player.y - 17, 3, 3);
-    ctx.fillRect(player.x + 3, player.y - 17, 3, 3);
+    // Shoes
+    ctx.fillStyle = "#eeeeee";
+    ctx.fillRect(player.x - 10, player.y + 14 + bob, 9, 4);
+    ctx.fillRect(player.x + 2, player.y + 14 - bob, 9, 4);
+
+    // Body
+    ctx.fillStyle = "#2868b2";
+    ctx.fillRect(player.x - 12, player.y - 7 + bob, 24, 19);
+
+    // Shirt detail
+    ctx.fillStyle = "#4388ce";
+    ctx.fillRect(player.x - 2, player.y - 6 + bob, 4, 15);
+
+    // Arms
+    ctx.fillStyle = "#e7b68d";
+    ctx.fillRect(player.x - 16, player.y - 4 + bob, 5, 13);
+    ctx.fillRect(player.x + 11, player.y - 4 + bob, 5, 13);
+
+    // Head
+    ctx.fillStyle = "#e7b68d";
+    ctx.fillRect(player.x - 10, player.y - 27 + bob, 20, 20);
+
+    // Hair
+    ctx.fillStyle = "#29201b";
+    ctx.fillRect(player.x - 11, player.y - 29 + bob, 22, 7);
+    ctx.fillRect(player.x - 11, player.y - 23 + bob, 4, 6);
+
+    // Eyes
+    ctx.fillStyle = "#222222";
+    ctx.fillRect(player.x - 5, player.y - 20 + bob, 3, 3);
+    ctx.fillRect(player.x + 3, player.y - 20 + bob, 3, 3);
 }
+
 
 // Detect nearby object
 function checkNearbyObjects() {

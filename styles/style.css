@@ -233,3 +233,46 @@ canvas {
         padding: 11px;
     }
 }
+
+
+body {
+    background:
+        radial-gradient(circle at top, #343c32, #171717 75%);
+}
+
+.game-header h1 {
+    font-size: 46px;
+    color: #f4c95d;
+    text-shadow: 3px 3px #634b20;
+    letter-spacing: 2px;
+}
+
+.game-container {
+    border: 4px solid #c89b40;
+    border-radius: 5px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+}
+
+canvas {
+    image-rendering: pixelated;
+}
+
+.status-bar {
+    background: #282828;
+    padding: 12px 15px;
+    border: 1px solid #66532d;
+    border-radius: 6px;
+}
+
+.meter-background {
+    border: 1px solid #777;
+    height: 17px;
+}
+
+.meter-fill {
+    background: linear-gradient(
+        90deg,
+        #9dba46,
+        #f4c95d
+    );
+}
