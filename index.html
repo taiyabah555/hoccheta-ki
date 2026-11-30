@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +8,7 @@
     <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
+
     <header class="game-header">
         <h1>হচ্ছেটা কি?</h1>
         <span>What's Going On?</span>
@@ -15,18 +17,55 @@
     <main>
         <div class="game-instructions">
             <span>Move: WASD / Arrow Keys</span>
-            <span>Discover: E</span>
-            <span>Close message: ESC</span>
+            <span>Interact: E</span>
         </div>
+
+        <section class="status-bar">
+            <div>Question: <span id="questionCount">0 / 15</span></div>
+
+            <div class="meter-container">
+                <span>দেশী</span>
+                <div class="meter-background">
+                    <div id="deshiMeter" class="meter-fill"></div>
+                </div>
+                <span id="meterValue">50</span>
+            </div>
+        </section>
 
         <div class="game-container">
             <canvas id="gameCanvas" width="960" height="540"></canvas>
             <div id="message" class="message hidden"></div>
+
+            <section id="questionPanel" class="question-panel hidden">
+                <div class="question-top">
+                    <span id="questionNumber">Question 1 / 15</span>
+                    <span>দেশী পরীক্ষা!</span>
+                </div>
+
+                <h2 id="questionText"></h2>
+
+                <div id="answerOptions" class="answer-options"></div>
+
+                <p id="feedback" class="feedback"></p>
+
+                <button id="nextButton" class="next-button hidden">
+                    Continue
+                </button>
+            </section>
+
+            <section id="resultPanel" class="question-panel result-panel hidden">
+                <h2>খেলা শেষ!</h2>
+                <p id="finalScore"></p>
+                <p id="finalMessage"></p>
+                <button id="restartButton">আবার খেলি!</button>
+            </section>
         </div>
 
         <p class="hint">Explore the street. You never know what you'll find!</p>
     </main>
 
+    <script src="src/questionBank.js"></script>
     <script src="src/main.js"></script>
+
 </body>
 </html>

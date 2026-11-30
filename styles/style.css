@@ -80,3 +80,156 @@ canvas {
     color: #bbbbbb;
     margin: 15px 0;
 }
+
+
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    color: #f4c95d;
+    font-weight: bold;
+}
+
+.meter-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.meter-background {
+    width: 150px;
+    height: 14px;
+    background: #444;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.meter-fill {
+    width: 50%;
+    height: 100%;
+    background: #e9b949;
+    transition: width 0.3s ease;
+}
+
+.question-panel {
+    position: absolute;
+    inset: 5%;
+    z-index: 5;
+    background: #202020;
+    border: 2px solid #e9b949;
+    border-radius: 12px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+.question-panel.hidden {
+    display: none;
+}
+
+.question-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #e9b949;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.question-panel h2 {
+    font-size: 23px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.answer-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.answer-button {
+    padding: 14px;
+    border: 1px solid #666;
+    border-radius: 8px;
+    background: #353535;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.answer-button:hover:not(:disabled) {
+    background: #575044;
+    border-color: #e9b949;
+}
+
+.answer-button:disabled {
+    cursor: default;
+    opacity: 0.8;
+}
+
+.answer-button.correct {
+    background: #245d37;
+    border-color: #65c77b;
+}
+
+.answer-button.wrong {
+    background: #743333;
+    border-color: #e47777;
+}
+
+.feedback {
+    min-height: 45px;
+    margin-top: 18px;
+    line-height: 1.5;
+    color: #f4c95d;
+    font-weight: bold;
+}
+
+.next-button,
+#restartButton {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #e9b949;
+    color: #171717;
+    font-weight: bold;
+    cursor: pointer;
+    align-self: flex-end;
+}
+
+.result-panel {
+    align-items: center;
+    text-align: center;
+    gap: 18px;
+}
+
+.result-panel h2 {
+    color: #f4c95d;
+}
+
+@media (max-width: 600px) {
+    .question-panel {
+        inset: 2%;
+        padding: 15px;
+    }
+
+    .question-panel h2 {
+        font-size: 18px;
+    }
+
+    .answer-options {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .answer-button {
+        padding: 11px;
+    }
+}
