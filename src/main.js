@@ -131,6 +131,7 @@ function startRound() {
 }
 
 // Keyboard controls
+
 document.addEventListener("keydown", function(event) {
     const key = event.key.toLowerCase();
 
@@ -156,7 +157,16 @@ document.addEventListener("keydown", function(event) {
         !gameFinished &&
         nearbyObject &&
         nearbyObject.questionsCompleted < nearbyObject.questionLimit
-    ) 
+    ) {
+        openQuestion();
+    }
+
+    if (!questionOpen && !gameFinished) {
+        keys[key] = true;
+    }
+});
+
+
 function openQuestion() {
     if (!nearbyObject || gameFinished) return;
 
@@ -198,6 +208,7 @@ function openQuestion() {
         button.textContent = `${index + 1}. ${option}`;
 
         button.addEventListener("click", function() {
+            console.log("Answer clicked:", index);
             selectAnswer(index);
         });
 
@@ -206,12 +217,6 @@ function openQuestion() {
 
     questionPanel.classList.remove("hidden");
 }
-
-
-    if (!questionOpen && !gameFinished) {
-        keys[key] = true;
-    }
-});
 
 document.addEventListener("keyup", function(event) {
     keys[event.key.toLowerCase()] = false;
@@ -525,49 +530,19 @@ function drawInteractionPrompt() {
     );
 }
 
-// Question engine
-function openQuestion() {
-    if (currentQuestionIndex >= QUESTIONS_PER_ROUND) {
-        finishRound();
-        return;
-    }
-
-    const question = selectedQuestions[currentQuestionIndex];
-
-    questionOpen = true;
-    answered = false;
-
-    questionNumber.textContent =
-        `Question ${currentQuestionIndex + 1} / ${QUESTIONS_PER_ROUND}`;
-
-    questionText.textContent = question.question;
-
-    answerOptions.replaceChildren();
-    feedback.textContent = "";
-    nextButton.classList.add("hidden");
-
-    question.options.forEach(function(option, index) {
-        const button = document.createElement("button");
-
-        button.className = "answer-button";
-        button.textContent = `${index + 1}. ${option}`;
-
-        button.addEventListener("click", function() {
-            selectAnswer(index);
-        });
-
-        answerOptions.appendChild(button);
-    });
-
-    questionPanel.classList.remove("hidden");
-}
 
 function selectAnswer(selectedIndex) {
     if (answered) return;
 
     answered = true;
 
+    console.log("Active question index:", activeQuestionIndex);
+    console.log("Selected questions length:", selectedQuestions.length);
+    console.log("Active object:", activeObject);
+
     const question = selectedQuestions[activeQuestionIndex];
+
+    console.log("Question found:", question);
     const buttons = answerOptions.querySelectorAll("button");
 
     const isCorrect = selectedIndex === question.answer;
@@ -610,6 +585,7 @@ function selectAnswer(selectedIndex) {
     nextButton.classList.remove("hidden");
 }
 
+
 function closeQuestion() {
     questionPanel.classList.add("hidden");
 
@@ -623,6 +599,7 @@ function closeQuestion() {
         finishRound();
     }
 }
+
 
 nextButton.addEventListener("click", closeQuestion);
 
