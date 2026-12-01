@@ -8,6 +8,14 @@
     <link rel="stylesheet" href="styles/style.css">
 </head>
 <body>
+    
+    <div id="rotateMessage" class="rotate-message">
+        <div class="rotate-content">
+            <div class="rotate-icon">📱 ↻</div>
+            <h2>একটু ঘুরিয়ে ধরুন!</h2>
+            <p>Please rotate your phone to landscape mode to play.</p>
+        </div>
+    </div>
 
     <header class="game-header">
         <h1>হচ্ছেটা কি?</h1>
@@ -34,6 +42,21 @@
 
         <div class="game-container">
             <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+            <!-- Mobile Touch Controls -->
+            <div id="mobileControls" class="mobile-controls">
+
+                <div id="joystick" class="joystick">
+                    <div id="joystickKnob" class="joystick-knob"></div>
+                </div>
+
+                <button id="interactButton" class="interact-button">
+                    E
+                    <span>INTERACT</span>
+                </button>
+
+            </div>
+
             <div id="message" class="message hidden"></div>
 
             <section id="questionPanel" class="question-panel hidden">

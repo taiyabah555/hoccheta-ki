@@ -27,6 +27,10 @@ const meterValue = document.getElementById("meterValue");
 
 const keys = {};
 
+// Mobile joystick movement
+let touchDirectionX = 0;
+let touchDirectionY = 0;
+
 const player = {
     x: 480,
     y: 270,
@@ -303,10 +307,19 @@ function movePlayer() {
     let dx = 0;
     let dy = 0;
 
+    // Keyboard movement
     if (keys["w"] || keys["arrowup"]) dy--;
     if (keys["s"] || keys["arrowdown"]) dy++;
     if (keys["a"] || keys["arrowleft"]) dx--;
     if (keys["d"] || keys["arrowright"]) dx++;
+
+    // Mobile joystick movement
+    dx += touchDirectionX;
+    dy += touchDirectionY;
+
+    // Keep movement within the normal range
+    dx = Math.max(-1, Math.min(1, dx));
+    dy = Math.max(-1, Math.min(1, dy));
 
     player.moving = dx !== 0 || dy !== 0;
 
@@ -1233,6 +1246,97 @@ function gameLoop() {
     ctx.restore();
 
     requestAnimationFrame(gameLoop);
+}
+
+// ===================================
+// MOBILE JOYSTICK CONTROLS
+// ===================================
+
+const joystick = document.getElementById("joystick");
+const joystickKnob = document.getElementById("joystickKnob");
+
+if (joystick && joystickKnob) {
+
+    let joystickPointerId = null;
+
+    function updateJoystick(event) {
+        const rect = joystick.getBoundingClientRect();
+
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        let x = event.clientX - centerX;
+        let y = event.clientY - centerY;
+
+        const maxDistance = 29;
+        const distance = Math.sqrt(x * x + y * y);
+
+        if (distance > maxDistance) {
+            x = (x / distance) * maxDistance;
+            y = (y / distance) * maxDistance;
+        }
+
+        joystickKnob.style.transform =
+            `translate(${x}px, ${y}px)`;
+
+        touchDirectionX = x / maxDistance;
+        touchDirectionY = y / maxDistance;
+
+        if (Math.abs(touchDirectionX) < 0.12) {
+            touchDirectionX = 0;
+        }
+
+        if (Math.abs(touchDirectionY) < 0.12) {
+            touchDirectionY = 0;
+        }
+    }
+
+    function resetJoystick() {
+        joystickPointerId = null;
+
+        touchDirectionX = 0;
+        touchDirectionY = 0;
+
+        joystickKnob.style.transform = "translate(0, 0)";
+    }
+
+    joystick.addEventListener("pointerdown", function(event) {
+        event.preventDefault();
+
+        joystickPointerId = event.pointerId;
+        joystick.setPointerCapture(event.pointerId);
+
+        updateJoystick(event);
+    });
+
+    joystick.addEventListener("pointermove", function(event) {
+        if (event.pointerId === joystickPointerId) {
+            event.preventDefault();
+            updateJoystick(event);
+        }
+    });
+
+    joystick.addEventListener("pointerup", resetJoystick);
+    joystick.addEventListener("pointercancel", resetJoystick);
+}
+
+// Mobile interaction button
+
+const interactButton = document.getElementById("interactButton");
+
+if (interactButton) {
+    interactButton.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        if (
+            !questionOpen &&
+            !gameFinished &&
+            nearbyObject &&
+            nearbyObject.questionsCompleted < nearbyObject.questionLimit
+        ) {
+            openQuestion();
+        }
+    });
 }
 
 startRound();
