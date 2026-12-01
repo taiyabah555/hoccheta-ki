@@ -276,3 +276,38 @@ canvas {
         #f4c95d
     );
 }
+
+
+/* Compact layout to fit the game on screen */
+
+.game-header {
+    padding: 8px 10px;
+}
+
+.game-header h1 {
+    font-size: 34px;
+}
+
+.game-header span {
+    font-size: 13px;
+}
+
+main {
+    width: min(960px, 95%);
+}
+
+.game-instructions {
+    margin-bottom: 6px;
+    font-size: 12px;
+}
+
+.status-bar {
+    margin: 6px 0;
+    padding: 8px 12px;
+}
+
+.hint {
+    margin: 6px 0;
+    font-size: 12px;
+}
+
